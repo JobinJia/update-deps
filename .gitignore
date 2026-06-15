@@ -3,3 +3,6 @@ projects.json
 
 # macOS
 .DS_Store
+
+# Internal design docs — local only, not published
+docs/
