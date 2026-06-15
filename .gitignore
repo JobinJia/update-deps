@@ -1,0 +1,5 @@
+# User's real project list — never commit (may leak local paths)
+projects.json
+
+# macOS
+.DS_Store
