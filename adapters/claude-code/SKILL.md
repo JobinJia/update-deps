@@ -8,11 +8,18 @@ allowed-tools: Bash, Read, Edit, Write, Agent, WebSearch, WebFetch
 # update-deps (Claude Code adapter)
 
 This is a thin entrypoint. All workflow logic lives in the repo's
-`PLAYBOOK.md` (one level up from this adapter, at the repo root).
+`PLAYBOOK.md` at the repo root — i.e. **two directories up** from this file
+(`adapters/claude-code/SKILL.md` → `adapters/` → repo root).
+
+This adapter is usually installed as a symlink (e.g.
+`~/.claude/skills/update-deps` → `<repo>/adapters/claude-code`). Resolve this
+file's real path first, then walk two directories up to find the repo root;
+`PLAYBOOK.md`, `references/`, and `projects.json` all live there.
 
 ## How to run on Claude Code
 
-1. Read `PLAYBOOK.md` from the repo root and follow it exactly.
+1. Read `PLAYBOOK.md` from the repo root (two directories up, per above) and
+   follow it exactly.
 2. Resolve target projects per the playbook (ad-hoc paths override
    `projects.json`).
 3. **Parallelism:** this runtime supports sub-agents — dispatch ONE
