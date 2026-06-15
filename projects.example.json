@@ -1,0 +1,8 @@
+{
+  "maxAdaptRounds": 3,
+  "projects": [
+    { "path": "~/code/your-node-app",   "ecosystem": "auto" },
+    { "path": "~/code/your-rust-crate",  "ecosystem": "rust" },
+    { "path": "/absolute/path/to/proj",  "ecosystem": "auto", "skip": false }
+  ]
+}
