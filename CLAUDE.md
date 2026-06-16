@@ -32,6 +32,23 @@ The one real difference between adapters is concurrency: **Claude Code** dispatc
 Agent per project in parallel (one project = one work unit); **Codex** and the **generic** prompt run
 projects sequentially. The per-project contract is identical across all of them.
 
+### Distribution / packaging
+
+`.claude-plugin/` makes the repo installable as a Claude Code plugin **and** its own single-plugin
+marketplace (`/plugin marketplace add JobinJia/update-deps` → `/plugin install update-deps@jobinjia`).
+`plugin.json` points `skills` at `./adapters/claude-code` (the doc-supported "skill dir with a SKILL.md
+directly inside" form), so there is **no duplicate skill** — the same `adapters/claude-code/SKILL.md`
+serves both the plugin and the symlink install. Keep it that way; do not copy SKILL.md into a top-level
+`skills/` dir.
+
+Two installs, two path-resolution modes — `adapters/claude-code/SKILL.md` handles both:
+- **Plugin**: repo root is `${CLAUDE_PLUGIN_ROOT}` (Claude Code substitutes it inline in skill content);
+  the user's `projects.json` lives in `${CLAUDE_PLUGIN_DATA}` (persists across updates — `*_ROOT` is wiped).
+- **Symlink**: resolve SKILL.md's real path, walk two dirs up; `projects.json` sits at the repo root.
+
+When changing where config or bundled files are read, edit `SKILL.md` (path resolution is an adapter
+concern); `PLAYBOOK.md` only says "the configured location, default repo root".
+
 ### Editing rule that follows from the layering
 
 When asked to change *what the workflow does*, edit `PLAYBOOK.md` (and `references/` if it's an

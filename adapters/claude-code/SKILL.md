@@ -8,20 +8,38 @@ allowed-tools: Bash, Read, Edit, Write, Agent, WebSearch, WebFetch
 # update-deps (Claude Code adapter)
 
 This is a thin entrypoint. All workflow logic lives in the repo's
-`PLAYBOOK.md` at the repo root — i.e. **two directories up** from this file
-(`adapters/claude-code/SKILL.md` → `adapters/` → repo root).
+`PLAYBOOK.md`. This skill supports two installs — resolve paths accordingly.
 
-This adapter is usually installed as a symlink (e.g.
-`~/.claude/skills/update-deps` → `<repo>/adapters/claude-code`). Resolve this
-file's real path first, then walk two directories up to find the repo root;
-`PLAYBOOK.md`, `references/`, and `projects.json` all live there.
+## Locating the bundled files and your config
+
+**Bundled, read-only workflow files** (`PLAYBOOK.md`, `references/`,
+`projects.example.json`) ship with this skill at the repo root:
+
+- **Plugin install** (via marketplace): the repo root is `${CLAUDE_PLUGIN_ROOT}`
+  — Claude Code substitutes the absolute path inline above. So read e.g.
+  `${CLAUDE_PLUGIN_ROOT}/PLAYBOOK.md`.
+- **Symlink install** (e.g. `~/.claude/skills/update-deps` →
+  `<repo>/adapters/claude-code`): if the token above was left literal (not
+  substituted), you are not running as a plugin — resolve this file's real path
+  and walk **two directories up** (`adapters/claude-code/SKILL.md` → `adapters/`
+  → repo root).
+
+**Your project list (`projects.json`)** is user-editable and must survive plugin
+updates, so it does NOT live next to the bundled files for plugin installs:
+
+- **Plugin install**: read/write `${CLAUDE_PLUGIN_DATA}/projects.json` (this dir
+  persists across updates; `${CLAUDE_PLUGIN_ROOT}` is wiped on update). If it is
+  missing, copy `${CLAUDE_PLUGIN_ROOT}/projects.example.json` there and ask the
+  user to fill it in — then stop.
+- **Symlink install**: read `<repo-root>/projects.json` (copied from
+  `projects.example.json`), as the playbook describes.
 
 ## How to run on Claude Code
 
-1. Read `PLAYBOOK.md` from the repo root (two directories up, per above) and
-   follow it exactly.
+1. Read `PLAYBOOK.md` from the repo root (resolved per above) and follow it
+   exactly.
 2. Resolve target projects per the playbook (ad-hoc paths override
-   `projects.json`).
+   `projects.json`, located per above).
 3. **Parallelism:** this runtime supports sub-agents — dispatch ONE
    `general-purpose` Agent per project and run them concurrently (send the
    Agent calls in a single message). Give each Agent: the absolute project

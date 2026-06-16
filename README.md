@@ -43,6 +43,9 @@ Supported ecosystems: **Node** (npm / pnpm / yarn), **Rust** (cargo),
 
 ```
 update-deps/
+├── .claude-plugin/
+│   ├── plugin.json                  # Claude Code plugin manifest
+│   └── marketplace.json             # repo doubles as its own 1-plugin marketplace
 ├── PLAYBOOK.md                      # core, platform-neutral source of truth
 ├── references/
 │   ├── node.md
@@ -63,7 +66,20 @@ update-deps/
 
 ## Install per platform / 各平台安装
 
-**Claude Code** — symlink the adapter into your skills directory:
+**Claude Code (plugin marketplace — recommended)** — install straight from
+GitHub, no clone needed:
+
+```
+/plugin marketplace add JobinJia/update-deps
+/plugin install update-deps@jobinjia
+```
+
+Your project list lives in the plugin's persistent data dir
+(`${CLAUDE_PLUGIN_DATA}/projects.json`) so it survives updates; the skill
+creates it from the bundled template on first run.
+
+**Claude Code (symlink — for local development)** — symlink the adapter into
+your skills directory:
 
 ```bash
 ln -s <repo>/adapters/claude-code ~/.claude/skills/update-deps
@@ -77,7 +93,18 @@ cp adapters/codex/update-deps.md ~/.codex/prompts/update-deps.md
 
 **Generic** — open `adapters/generic/PROMPT.md` and paste it into your agent.
 
-**Claude Code** —— 将适配器软链接到你的 skills 目录：
+**Claude Code（plugin marketplace —— 推荐）** —— 直接从 GitHub 安装，无需克隆：
+
+```
+/plugin marketplace add JobinJia/update-deps
+/plugin install update-deps@jobinjia
+```
+
+你的项目清单会保存在 plugin 的持久化数据目录
+（`${CLAUDE_PLUGIN_DATA}/projects.json`），更新时不会丢失；首次运行时 skill
+会用内置模板自动创建它。
+
+**Claude Code（symlink —— 用于本地开发）** —— 将适配器软链接到你的 skills 目录：
 
 ```bash
 ln -s <repo>/adapters/claude-code ~/.claude/skills/update-deps

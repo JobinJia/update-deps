@@ -13,8 +13,8 @@ Each project is an independent work unit. If your runtime supports sub-agents (e
 Determine the set of projects to process, in this order:
 
 1. **Explicit path list (override).** If the invocation passes a list of paths, use exactly those paths and ignore the config file for target selection.
-2. **Config file.** Otherwise read `projects.json` at the repo root. Update every entry whose `skip` is not `true`. Expand a leading `~` in each path to the user's home directory.
-3. **Missing config.** If `projects.json` does not exist, tell the user to copy `projects.example.json` to `projects.json` (and fill it in), then stop. Do not guess targets.
+2. **Config file.** Otherwise read `projects.json` from its configured location (the adapter resolves where; default is the repo root). Update every entry whose `skip` is not `true`. Expand a leading `~` in each path to the user's home directory.
+3. **Missing config.** If `projects.json` does not exist, tell the user to create it from `projects.example.json` (and fill it in), then stop. Do not guess targets.
 
 Read these top-level settings from `projects.json`:
 

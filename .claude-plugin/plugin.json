@@ -1,0 +1,11 @@
+{
+  "name": "update-deps",
+  "description": "Update one or more projects' dependencies to the latest versions (including major), auto-run test + build, adapt code to breaking changes, and commit + push only the projects that stay green.",
+  "version": "1.0.0",
+  "author": { "name": "JobinJia" },
+  "homepage": "https://github.com/JobinJia/update-deps",
+  "repository": "https://github.com/JobinJia/update-deps",
+  "license": "MIT",
+  "keywords": ["dependencies", "upgrade", "maintenance", "npm", "cargo", "go", "python"],
+  "skills": ["./adapters/claude-code"]
+}

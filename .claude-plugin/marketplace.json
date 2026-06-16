@@ -1,0 +1,11 @@
+{
+  "name": "jobinjia",
+  "owner": { "name": "JobinJia" },
+  "plugins": [
+    {
+      "name": "update-deps",
+      "source": "./",
+      "description": "Update dependencies to latest (incl. major), verify with test + build, adapt to breaking changes, and push only the green ones."
+    }
+  ]
+}
