@@ -38,14 +38,19 @@ version requirements in `Cargo.toml`). Major version bumps require
 `cargo-edit`'s `cargo upgrade --incompatible` to rewrite the requirements in
 `Cargo.toml` first.
 
+**Workspaces.** When the root `Cargo.toml` has a `[workspace]` section,
+`cargo upgrade` already rewrites every member crate's requirements and there is
+a single `Cargo.lock` for the whole workspace — no per-crate loop is needed.
+Verify across all members with the `--workspace` flag (below).
+
 ## Test
 
 ```bash
-cargo test
+cargo test --workspace
 ```
 
 ## Build
 
 ```bash
-cargo build --release
+cargo build --workspace --release
 ```

@@ -48,10 +48,56 @@ uv sync
 
 requirements.txt / pip:
 
+> **Run inside the project's virtualenv.** `pip` and `pip freeze` act on the
+> currently active environment. Outside a venv this upgrades the wrong
+> packages and, worse, pollutes `requirements.txt` with every unrelated/global
+> package. Activate the project venv first (e.g. `. .venv/bin/activate`).
+
+> **`pip install -U -r requirements.txt` does NOT reach new majors.** A pinned
+> (`pkg==1.2.3`) or capped (`pkg<2`) line constrains pip, so `-U` stays within
+> that constraint. To take a major you must drop the constraint first.
+
+If the project uses **pip-tools** (a `requirements.in` of direct deps), upgrade
+through it — it resolves and re-pins transitive deps correctly:
+
 ```bash
-pip install -U -r requirements.txt
-pip freeze > requirements.txt
+pip install -U pip-tools
+pip-compile --upgrade -o requirements.txt requirements.in
+pip-sync requirements.txt
 ```
+
+Otherwise, for a flat `requirements.txt`, upgrade only the **direct** deps to
+latest, then re-pin only those (never `pip freeze` the whole environment back
+into the file):
+
+```bash
+cp requirements.txt requirements.txt.bak
+
+# Direct requirements only: drop comments, blank lines, and -r/-e/-c include
+# and option lines (which start with '-'); strip inline comments.
+grep -vE '^\s*(#|-|$)' requirements.txt | sed -E 's/[[:space:]]*#.*$//' > .direct-reqs
+
+# Names to upgrade: strip the version constraint and any env marker (';'),
+# keep extras like pkg[extra] so optional deps still install.
+sed -E 's/[[:space:]]*;.*$//; s/[<>=!~].*$//; s/[[:space:]]+//g' .direct-reqs > .upgrade-list
+pip install -U $(tr '\n' ' ' < .upgrade-list)
+
+# Re-pin ONLY the direct deps to their resolved versions. Query pip per
+# package (by bare name, extras stripped) instead of freezing everything.
+: > requirements.txt
+sed -E 's/\[[^]]*\].*$//; s/[<>=!~;].*$//; s/[[:space:]]+//g' .direct-reqs \
+  | while read -r name; do
+      [ -z "$name" ] && continue
+      ver=$(pip show "$name" 2>/dev/null | awk '/^Version:/{print $2}')
+      [ -n "$ver" ] && echo "${name}==${ver}" >> requirements.txt
+    done
+rm -f .direct-reqs .upgrade-list
+```
+
+Edge cases the script does not cover — adapt by hand: VCS/URL requirements
+(`pkg @ git+https://…`), environment markers you want to preserve, and extras
+in the re-pinned output (the loop re-pins by bare name). Delete
+`requirements.txt.bak` before committing.
 
 ## Test
 

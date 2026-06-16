@@ -107,6 +107,10 @@ version control. Edit it to list your own projects.
 Config fields:
 
 - `maxAdaptRounds` — the cap on adaptation rounds per project (default `3`).
+- `branchStrategy` — how to branch before committing (default `auto`):
+  `auto` branches to `chore/update-deps` only when the project is on its
+  default branch, `always` always branches, `current` commits on the current
+  branch as-is.
 - `path` — the project path; `~` is expanded to your home directory.
 - `ecosystem` — `auto` (detect automatically) or a pinned value:
   `node` / `rust` / `go` / `python`.
@@ -124,6 +128,9 @@ cp projects.example.json projects.json
 配置字段：
 
 - `maxAdaptRounds` —— 每个项目的适配轮数上限（默认 `3`）。
+- `branchStrategy` —— 提交前的分支策略（默认 `auto`）：`auto` 仅在项目处于默认
+  分支时切到 `chore/update-deps`，`always` 总是新建分支，`current` 直接在当前
+  分支提交。
 - `path` —— 项目路径；`~` 会被展开为你的主目录。
 - `ecosystem` —— `auto`（自动检测）或固定值：`node` / `rust` / `go` / `python`。
 - `skip` —— 设为 `true` 可临时排除某条目，而无需删除它。
@@ -163,6 +170,10 @@ Per-platform trigger examples:
   committed or pushed.
 - **Dirty working trees are skipped** — projects with uncommitted changes are left
   untouched.
+- **Default branches are protected** — by default (`branchStrategy: auto`) updates
+  land on a `chore/update-deps` branch rather than straight onto `main`/`master`.
+- **Unverifiable updates stop and ask** — a project with no test and no build runs
+  no real verification, so it is reported as `needs-you` instead of being pushed.
 - **Bottomed-out major upgrades stop and ask** — when a major upgrade cannot be made
   to pass within the adaptation budget, the workflow halts on that project (status
   `needs-you`) and asks you instead of forcing it through.
@@ -171,6 +182,10 @@ See [`PLAYBOOK.md`](./PLAYBOOK.md) for the full, platform-neutral source of trut
 
 - **只有绿灯项目才会被推送** —— 测试或构建失败的项目永远不会被提交或推送。
 - **脏工作树会被跳过** —— 存在未提交改动的项目将保持原样。
+- **保护默认分支** —— 默认情况下（`branchStrategy: auto`）更新会落到
+  `chore/update-deps` 分支，而不是直接推到 `main`/`master`。
+- **无法验证的更新会停下并询问** —— 既无测试又无构建的项目没有跑过任何真实验证，
+  会被报告为 `needs-you` 而不是被推送。
 - **触底的大版本升级会停下并询问** —— 当某个大版本升级在适配预算内仍无法通过时，
   工作流会在该项目上停止（状态 `needs-you`）并询问你，而不是强行推进。
 

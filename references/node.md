@@ -52,10 +52,34 @@ explicitly to latest:
 npm install <pkg>@latest
 ```
 
+**Monorepos / workspaces.** If the root `package.json` declares a `workspaces`
+field, or a `pnpm-workspace.yaml` is present, `ncu -u` on its own only touches
+the root manifest. Upgrade every workspace package too, then install once at
+the root so a single lockfile resolves the whole tree:
+
+```bash
+npx npm-check-updates -u --deep   # rewrites every package.json in the workspace
+case "$MGR" in
+  pnpm) pnpm -r install ;;
+  yarn) yarn install ;;
+  npm)  npm install ;;
+esac
+```
+
+Run test + build per the workspace's own scripts (e.g. `pnpm -r test`, or the
+root `test`/`build` script that fans out to packages).
+
 Identifying major bumps: compare the semver major component of each package
 between `package.json.bak` (old) and `package.json` (new). Any package whose
 leading major number increased is a major bump and may carry breaking changes
 that the work unit must adapt.
+
+Once the majors are identified, delete the snapshot so it never dirties the
+tree or gets committed:
+
+```bash
+rm -f package.json.bak
+```
 
 ## Test
 

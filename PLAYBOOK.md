@@ -16,7 +16,10 @@ Determine the set of projects to process, in this order:
 2. **Config file.** Otherwise read `projects.json` at the repo root. Update every entry whose `skip` is not `true`. Expand a leading `~` in each path to the user's home directory.
 3. **Missing config.** If `projects.json` does not exist, tell the user to copy `projects.example.json` to `projects.json` (and fill it in), then stop. Do not guess targets.
 
-Read the top-level `maxAdaptRounds` from `projects.json` (default `3`). This caps the adaptation loop in section 6.
+Read these top-level settings from `projects.json`:
+
+- `maxAdaptRounds` (default `3`) — caps the adaptation loop in section 6.
+- `branchStrategy` (default `auto`) — controls branching before commit (section 7): `auto` branches only when the project sits on its default branch, `always` always makes a dedicated branch, `current` commits on the current branch as-is.
 
 ## Detect ecosystem
 
@@ -41,7 +44,7 @@ Run these steps for each resolved project:
 1. **Snapshot.** Confirm the working tree is clean. If it is dirty, return `status: "skipped"` with the reason `uncommitted changes` and touch nothing.
 2. **Read the ecosystem reference.** Read the matching file: `references/node.md`, `references/rust.md`, `references/go.md`, or `references/python.md`. It defines the concrete update / test / build commands for that ecosystem.
 3. **Update.** Update all direct dependencies to their latest versions, including major bumps, and refresh the lockfile.
-4. **Verify.** Run the ecosystem's test + build.
+4. **Verify.** Run the ecosystem's test + build. **Verification floor:** at least one real check must actually run. If the project has neither a test nor a build — so nothing was executed — the update is unverified: set `status: "needs-you"` with the note `no test/build to verify update`, and do not commit or push. A passing smoke check (importing the package, `tsc --noEmit`, `go build`, etc.) counts as a real check.
 5. **Branch on result.** Green → go to commit + push (section 7). Red → enter the adaptation loop (section 6).
 6. **Return.** Emit the structured result (section 8).
 
@@ -67,9 +70,15 @@ If the project is still red after `maxAdaptRounds` rounds, **bottom out**:
 
 Only commit + push when test + build are green.
 
-1. **Match the repo's own commit style.** Inspect `git log -20 --pretty=format:"%s"` in the target project first, then generate a commit message that matches that repo's existing convention (prefix, language, casing, etc.).
-2. **Push to upstream.** Push to the current branch's configured upstream. If the branch has no upstream, run `git push -u origin <branch>`.
-3. **Never force-push.**
+1. **Branch first per `branchStrategy`.** Pushing dependency bumps straight onto a default branch (`main`/`master`) is risky, so guard it:
+   - Detect the default branch, e.g. `git symbolic-ref --short refs/remotes/origin/HEAD` (strip the `origin/`), falling back to `main` then `master`. Compare it to the current branch (`git rev-parse --abbrev-ref HEAD`).
+   - `auto` (default): if the current branch **is** the default branch, create and switch to a dedicated branch `chore/update-deps` before committing; otherwise commit on the current branch.
+   - `always`: always create and switch to `chore/update-deps`.
+   - `current`: commit on the current branch as-is.
+2. **Stage only update-related files.** Stage the manifest + lockfile and any source files you edited while adapting — never `git add -A`. Delete any snapshot artifacts a reference created (`package.json.bak`, `requirements.txt.bak`, …) before staging so they are never committed.
+3. **Match the repo's own commit style.** Inspect `git log -20 --pretty=format:"%s"` in the target project first, then generate a commit message that matches that repo's existing convention (prefix, language, casing, etc.).
+4. **Push.** Push the branch to its configured upstream. If it has no upstream, run `git push -u origin <branch>`.
+5. **Never force-push.**
 
 ## Structured result contract
 
@@ -84,6 +93,7 @@ Each work unit returns exactly this JSON shape:
   "adapted":  ["changed N sites to adapt to the vite 6 API change"],
   "committed": true,
   "pushed": true,
+  "branch": "chore/update-deps",
   "commitSha": "abc1234",
   "blocker": null,
   "notes": "..."
